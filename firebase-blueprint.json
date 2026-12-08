@@ -1,0 +1,389 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile storing role-based access metadata and private contact info.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "fileNumber": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["patient", "doctor", "admin"] },
+        "linkedDoctorId": { "type": "string", "maxLength": 64 },
+        "favoriteDoctorIds": { "type": "array", "description": "Bounded up to 20 doctor IDs." },
+        "language": { "type": "string", "enum": ["ar", "en"] },
+        "pushEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRegistry": {
+      "title": "AdminRegistry",
+      "description": "Trusted administrator membership registry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Public dental clinic specialist profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "degree": { "type": "string", "maxLength": 160 },
+        "experienceYears": { "type": "number" },
+        "experienceLabel": { "type": "string", "maxLength": 40 },
+        "patientsLabel": { "type": "string", "maxLength": 40 },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "services": { "type": "array", "description": "Bounded up to 12 service names." },
+        "avatar": { "type": "string", "maxLength": 300 },
+        "bio": { "type": "string", "maxLength": 800 },
+        "clinicRoom": { "type": "string", "maxLength": 120 },
+        "consultationFee": { "type": "string", "maxLength": 60 },
+        "availableDaysLabel": { "type": "string", "maxLength": 80 },
+        "workingDays": { "type": "array", "description": "Day numbers 0-6, bounded up to 7." },
+        "active": { "type": "boolean" },
+        "doctorUserUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "specialty", "degree", "experienceYears", "rating", "services", "active", "updatedAt"]
+    },
+    "DentalService": {
+      "title": "DentalService",
+      "description": "Clinic dental service definition with price and automatic appointment duration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "durationMinutes": { "type": "number" },
+        "priceDisplay": { "type": "string", "maxLength": 80 },
+        "priceValue": { "type": "number" },
+        "description": { "type": "string", "maxLength": 400 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "durationMinutes", "priceDisplay", "priceValue", "active", "updatedAt"]
+    },
+    "ClinicOffer": {
+      "title": "ClinicOffer",
+      "description": "Promotional offers and clinic discounts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "discountPercent": { "type": "number" },
+        "promoCode": { "type": "string", "maxLength": 32 },
+        "serviceName": { "type": "string", "maxLength": 120 },
+        "validUntil": { "type": "string", "maxLength": 20 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "discountPercent", "promoCode", "serviceName", "validUntil", "active", "createdAt", "updatedAt"]
+    },
+    "ClinicFaq": {
+      "title": "ClinicFaq",
+      "description": "Frequently asked questions for dental patients.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "question": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "answer": { "type": "string", "minLength": 4, "maxLength": 1000 },
+        "category": { "type": "string", "maxLength": 60 },
+        "order": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "question", "answer", "order", "active"]
+    },
+    "ClinicSettings": {
+      "title": "ClinicSettings",
+      "description": "Global clinic hours, working days, holidays, and location coordinates.",
+      "type": "object",
+      "properties": {
+        "clinicName": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "workStartMinutes": { "type": "number" },
+        "workEndMinutes": { "type": "number" },
+        "slotIntervalMinutes": { "type": "number" },
+        "workingDays": { "type": "array", "description": "Bounded up to 7 weekday indices." },
+        "holidays": { "type": "array", "description": "Bounded up to 60 YYYY-MM-DD holiday strings." },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicName", "address", "phone", "workStartMinutes", "workEndMinutes", "slotIntervalMinutes", "workingDays", "holidays", "lat", "lng", "updatedAt"]
+    },
+    "SlotLock": {
+      "title": "SlotLock",
+      "description": "Atomic 15-minute slot lock document preventing overlapping and duplicate appointments.",
+      "type": "object",
+      "properties": {
+        "doctorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateISO": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "blockMinute": { "type": "number" },
+        "appointmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["doctorId", "dateISO", "blockMinute", "appointmentId", "patientUid", "createdAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Dental appointment booking synchronized across patient, doctor, and admin portals.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referenceNumber": { "type": "string", "maxLength": 40 },
+        "patientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "patientPhone": { "type": "string", "maxLength": 32 },
+        "doctorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorName": { "type": "string", "maxLength": 120 },
+        "doctorSpecialty": { "type": "string", "maxLength": 160 },
+        "doctorAvatar": { "type": "string", "maxLength": 300 },
+        "serviceId": { "type": "string", "maxLength": 64 },
+        "serviceName": { "type": "string", "maxLength": 120 },
+        "durationMinutes": { "type": "number" },
+        "dateISO": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "dateLabel": { "type": "string", "maxLength": 80 },
+        "startMinute": { "type": "number" },
+        "endMinute": { "type": "number" },
+        "timeSlot": { "type": "string", "maxLength": 24 },
+        "patientFileNumber": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "promoCode": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "checked_in", "in_progress", "completed", "cancelled", "no_show"] },
+        "visitNotes": { "type": "string", "maxLength": 1000 },
+        "treatmentPlan": { "type": "string", "maxLength": 1000 },
+        "reviewed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "referenceNumber", "patientUid", "patientName", "doctorId", "doctorName", "serviceName", "durationMinutes", "dateISO", "dateLabel", "startMinute", "endMinute", "timeSlot", "status", "createdAt", "updatedAt"]
+    },
+    "WaitlistEntry": {
+      "title": "WaitlistEntry",
+      "description": "Patient waiting list entry notified automatically when a cancelled slot opens.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "patientPhone": { "type": "string", "maxLength": 32 },
+        "doctorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorName": { "type": "string", "maxLength": 120 },
+        "serviceName": { "type": "string", "maxLength": 120 },
+        "dateISO": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "dateLabel": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["waiting", "notified", "booked", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "patientUid", "patientName", "doctorId", "doctorName", "serviceName", "dateISO", "dateLabel", "status", "createdAt", "updatedAt"]
+    },
+    "DoctorReview": {
+      "title": "DoctorReview",
+      "description": "Verified patient rating and review submitted after a completed appointment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "appointmentId", "doctorId", "patientUid", "patientName", "rating", "comment", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Automated appointment reminder, booking update, or waitlist alert.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 600 },
+        "type": { "type": "string", "enum": ["reminder_24h", "reminder_2h", "confirmation", "reschedule", "cancellation", "waitlist", "tip", "new_booking", "schedule_change", "reception_request"] },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "body", "type", "read", "createdAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Patient to clinic reception support thread.",
+      "type": "object",
+      "properties": {
+        "patientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "lastMessage": { "type": "string", "maxLength": 600 },
+        "unreadByAdmin": { "type": "number" },
+        "unreadByPatient": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientUid", "patientName", "lastMessage", "unreadByAdmin", "unreadByPatient", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single message inside a patient-reception chat thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderRole": { "type": "string", "enum": ["patient", "admin", "clinic"] },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderRole", "senderUid", "text", "createdAt"]
+    },
+    "MedicalRecord": {
+      "title": "MedicalRecord",
+      "description": "Protected clinical treatment note and patient medical record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "doctorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorName": { "type": "string", "maxLength": 120 },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "diagnosis": { "type": "string", "maxLength": 600 },
+        "treatment": { "type": "string", "maxLength": 1000 },
+        "prescription": { "type": "string", "maxLength": 600 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "patientUid", "patientName", "doctorId", "doctorName", "diagnosis", "treatment", "createdAt", "updatedAt"]
+    },
+    "ReceptionRequest": {
+      "title": "ReceptionRequest",
+      "description": "Doctor-submitted rescheduling or cancellation request routed to reception.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorName": { "type": "string", "maxLength": 120 },
+        "patientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "requestType": { "type": "string", "enum": ["reschedule", "cancel"] },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "proposedDateISO": { "type": "string", "maxLength": 10 },
+        "proposedTimeSlot": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminResponse": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "appointmentId", "doctorId", "doctorName", "patientUid", "patientName", "requestType", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable append-only audit trail for appointment status changes and medical record modifications.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "entityType": { "type": "string", "enum": ["appointment", "medical_record", "reception_request"] },
+        "entityId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientUid": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "actorRole": { "type": "string", "enum": ["patient", "doctor", "admin"] },
+        "action": { "type": "string", "maxLength": 80 },
+        "previousValue": { "type": "string", "maxLength": 240 },
+        "newValue": { "type": "string", "maxLength": 240 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "entityType", "entityId", "doctorId", "actorUid", "actorName", "actorRole", "action", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles with role assignments and contact details."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRegistry" },
+      "description": "Trusted administrator membership list."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/Doctor" },
+      "description": "Public directory of dental specialists."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/DentalService" },
+      "description": "Dental services with pricing and automatic durations."
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/ClinicOffer" },
+      "description": "Clinic promotional offers and discounts."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/ClinicFaq" },
+      "description": "Frequently asked questions for patients."
+    },
+    "/clinicSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/ClinicSettings" },
+      "description": "Global clinic schedule, holidays, hours, and location."
+    },
+    "/slotLocks/{lockId}": {
+      "schema": { "$ref": "#/entities/SlotLock" },
+      "description": "Atomic 15-minute reservation lock documents preventing overlapping bookings."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Patient appointment bookings with status and clinical notes."
+    },
+    "/waitlist/{waitlistId}": {
+      "schema": { "$ref": "#/entities/WaitlistEntry" },
+      "description": "Waiting list entries notified when cancelled slots open."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/DoctorReview" },
+      "description": "Verified doctor reviews submitted after completed visits."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app and push notification records including 24h and 2h reminders."
+    },
+    "/chatThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Patient-to-reception chat threads."
+    },
+    "/chatThreads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Individual messages inside a reception chat thread."
+    },
+    "/medicalRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/MedicalRecord" },
+      "description": "Authorized clinical visit notes and patient medical records."
+    },
+    "/receptionRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ReceptionRequest" },
+      "description": "Doctor-initiated rescheduling and cancellation requests reviewed by reception."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable append-only audit trail for appointment status changes and clinical edits."
+    }
+  }
+}

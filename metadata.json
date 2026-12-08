@@ -1,0 +1,6 @@
+{
+  "name": "عيادة لؤلؤة الابتسامة",
+  "description": "تطبيق حجز مواعيد طب وتجميل الأسنان لعيادة لؤلؤة الابتسامة — احجز موعدك بسهولة مع نخبة أطباء الأسنان.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
